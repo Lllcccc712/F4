@@ -8,14 +8,22 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include "main.h"
-
+#include "can.h"
+#define USE_ZMDR 1
+#define USE_ZDRIVE_NUM 1            
+#define N2DEG(x)  ((x) * 360.0f)
+#define DEG2N(x)  ((x) / 360.0f)    
+#define MOTOR_ZDRIVE_SPLIT_COUNT 0 
+#define MOTOR_ZDRIVE_COUNT 1
+#define MOTOR_ZDRIVE_CAN_BUS_1 0 
+#define MOTOR_ZDRIVE_CAN_BUS_2 1
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#define USE_ZDRIVE_NUM MOTOR_ZDRIVE_COUNT
+
 #define Zdrive_Hz 10
 
 #define POU 10000.f
@@ -164,12 +172,12 @@ extern "C"
         volatile bool Begin; /* 初始化完成标志:false 时 Func 跳过该电机,由任务层置 true */
     } Zdrive;
 
-#if USE_ZMDR
+// #if USE_ZMDR
     extern Zdrive Zmotor[USE_ZDRIVE_NUM];
 
     void ZdriveInit(void);
     void ZdriveFunc(void);
-    void ZdriveReceive(FDCAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_data, uint8_t bus);
+    void ZdriveReceive(CAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_data, uint8_t bus);
     void ZdriveSet(float data, uint8_t id, uint8_t set_code);
     void ZdriveAsk(uint8_t id, uint8_t ask_code);
     void ZdriveSetPVT(float speed, float angle, uint8_t id);
@@ -181,7 +189,7 @@ extern "C"
     void ZdriveSetAccel(float ace, uint8_t id);
     /** 覆盖指定电机的 param,位置环/速度环 PID 哪一项改动就下发哪一项寄存器 */
     void ZdriveParamConfig(uint8_t id, ZdriveParam param);
-#endif /* USE_ZMDR */
+// #endif /* USE_ZMDR */
 
 #ifdef __cplusplus
 }
